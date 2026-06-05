@@ -1,0 +1,43 @@
+# Build outputs
+.cache/
+dist/
+build/
+bin/
+coverage/
+*.test
+*.exe
+
+# Go
+vendor/
+
+# Node
+node_modules/
+npm-debug.log*
+pnpm-lock.yaml
+yarn.lock
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc.*
+
+# Local env
+.env
+.env.*
+!.env.example
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime data
+tmp/
+data/
+pgdata/
+miniodata/
+backups/
