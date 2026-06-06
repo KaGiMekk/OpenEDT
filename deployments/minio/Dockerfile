@@ -5,7 +5,7 @@ ARG MINIO_VERSION
 ENV GOTOOLCHAIN=local
 RUN CGO_ENABLED=0 go install -trimpath -ldflags="-s -w" github.com/minio/minio@${MINIO_VERSION}
 
-FROM alpine:3.21
+FROM alpine:3.23
 RUN apk add --no-cache ca-certificates \
     && addgroup -S -g 1000 minio \
     && adduser -S -D -H -u 1000 -G minio minio \
