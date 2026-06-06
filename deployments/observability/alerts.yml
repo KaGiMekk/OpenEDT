@@ -1,0 +1,42 @@
+groups:
+  - name: openedt-api
+    rules:
+      - alert: OpenEDTAPIDown
+        expr: up{job="openedt-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: OpenEDT API metrics target is down
+          description: Prometheus has not been able to scrape the OpenEDT API metrics endpoint for more than 2 minutes.
+          runbook_url: https://github.com/openedt/openedt/blob/main/docs/admin-guide/observability.md
+
+      - alert: OpenEDTAPIErrorRateHigh
+        expr: sum(rate(openedt_http_errors_total[5m])) / clamp_min(sum(rate(openedt_http_requests_total[5m])), 1) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: OpenEDT API error rate is elevated
+          description: More than 5 percent of OpenEDT API requests have returned HTTP 4xx or 5xx responses over the last 10 minutes.
+          runbook_url: https://github.com/openedt/openedt/blob/main/docs/admin-guide/observability.md
+
+      - alert: OpenEDTImpactAnalysisSlow
+        expr: rate(openedt_impact_analysis_duration_seconds_sum[5m]) / clamp_min(rate(openedt_impact_analysis_duration_seconds_count[5m]), 1) > 2.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: OpenEDT impact analysis is slow
+          description: Average impact-analysis latency is above the 2.5 second MVP target over the last 10 minutes.
+          runbook_url: https://github.com/openedt/openedt/blob/main/docs/admin-guide/performance.md
+
+      - alert: OpenEDTBaselineCreationSlow
+        expr: rate(openedt_baseline_creation_duration_seconds_sum[5m]) / clamp_min(rate(openedt_baseline_creation_duration_seconds_count[5m]), 1) > 2.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: OpenEDT baseline creation is slow
+          description: Average baseline-creation latency is above 2.5 seconds over the last 10 minutes.
+          runbook_url: https://github.com/openedt/openedt/blob/main/docs/admin-guide/performance.md

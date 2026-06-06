@@ -1,0 +1,7 @@
+identifier,title,statement,type,priority,status
+REQ-LOAD-001,Axial load capacity,The mount shall withstand 500 N axial load without permanent deformation.,functional,must,approved
+REQ-MASS-002,Mass target,The mount assembly shall have a mass below 180 g excluding fasteners.,constraint,should,approved
+REQ-CLEAR-003,Cable clearance,The assembled mount shall maintain at least 6 mm clearance to the sensor cable harness.,constraint,must,approved
+REQ-CORR-004,Corrosion protection,Aluminum bracket surfaces shall be anodized or otherwise protected for outdoor operation.,quality,should,approved
+REQ-QC-005,Critical feature inspection,Load-critical bracket holes and width features shall have inspection evidence before release.,quality,must,approved
+REQ-TRACE-006,Release evidence completeness,"Release review shall include requirements coverage, simulation evidence, manufacturing route, inspection results, and open nonconformity status.",process,must,approved

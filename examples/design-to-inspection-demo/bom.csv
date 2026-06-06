@@ -1,0 +1,8 @@
+item_number,part_number,revision,name,quantity,unit,material,mpn,supplier,cost,currency
+10,ASM-DRONE-MOUNT,A,Drone sensor mount assembly,1,each,,,OpenEDT Lab,0.00,USD
+20,PRT-BRACKET,B,Sensor bracket,1,each,Al 6061-T6,BRKT-6061-B,OpenMachine,18.50,USD
+30,PRT-BASE,A,Base adapter plate,1,each,Al 6061-T6,BASE-6061-A,OpenMachine,14.20,USD
+40,PRT-BOLT-M4,A,M4 socket head bolt,8,each,Steel,BOLT-M4-16,FastenerCo,0.18,USD
+50,PRT-NUT-M4,A,M4 lock nut,8,each,Steel,NUT-M4-LK,FastenerCo,0.12,USD
+60,PRT-ISOLATOR,A,Vibration isolator,4,each,Rubber,ISO-M3-10,MotionParts,1.90,USD
+70,PRT-SHIM,A,Cable standoff shim,2,each,Nylon,SHIM-CBL-02,PrintShop,0.55,USD

@@ -1,0 +1,7 @@
+References,Value,Footprint,Qty,MPN,Manufacturer,Supplier,DNP
+U1,STM32G0B1,Package_QFN:QFN-48-1EP_7x7mm_P0.5mm,1,STM32G0B1CET6,STMicroelectronics,DigiKey,
+C1 C2 C3,100nF,Capacitor_SMD:C_0603_1608Metric,3,CL10B104KB8NNNC,Samsung,LCSC,
+R1 R2,10k,Resistor_SMD:R_0603_1608Metric,2,RC0603FR-0710KL,Yageo,DigiKey,
+J1,USB-C,Connector_USB:USB_C_Receptacle_USB2.0,1,,,
+TP1,Test point,TestPoint:TestPoint_Pad_D1.0mm,1,,,
+R99,0R,Resistor_SMD:R_0603_1608Metric,1,RC0603JR-070RL,Yageo,DigiKey,true

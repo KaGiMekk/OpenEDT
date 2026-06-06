@@ -1,0 +1,207 @@
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
+services:
+  postgres:
+    <<: *service-defaults
+    image: postgres:16
+    environment:
+      POSTGRES_DB: openedt
+      POSTGRES_USER: openedt
+      POSTGRES_PASSWORD: ${OPENEDT_POSTGRES_PASSWORD:?set OPENEDT_POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openedt -d openedt"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - data
+    cpus: 1.0
+    mem_limit: 1g
+
+  minio:
+    <<: *service-defaults
+    build:
+      context: ../../
+      dockerfile: deployments/minio/Dockerfile
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${OPENEDT_S3_ACCESS_KEY:?set OPENEDT_S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${OPENEDT_S3_SECRET_KEY:?set OPENEDT_S3_SECRET_KEY}
+    volumes:
+      - miniodata:/data
+    networks:
+      - data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=256m
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 1g
+
+  api:
+    <<: *service-defaults
+    build:
+      context: ../../
+      dockerfile: apps/api/Dockerfile
+    environment:
+      OPENEDT_HTTP_ADDR: ":8080"
+      OPENEDT_AUTH_MODE: oidc
+      OPENEDT_OIDC_ISSUER: ${OPENEDT_OIDC_ISSUER:?set OPENEDT_OIDC_ISSUER}
+      OPENEDT_OIDC_AUDIENCE: ${OPENEDT_OIDC_AUDIENCE:?set OPENEDT_OIDC_AUDIENCE}
+      OPENEDT_OIDC_JWKS_URL: ${OPENEDT_OIDC_JWKS_URL:-}
+      OPENEDT_OIDC_DISCOVERY_URL: ${OPENEDT_OIDC_DISCOVERY_URL:-}
+      OPENEDT_CORS_ALLOWED_ORIGINS: https://${OPENEDT_DOMAIN:?set OPENEDT_DOMAIN}
+      OPENEDT_ARTIFACT_STORAGE_BACKEND: s3
+      OPENEDT_S3_ENDPOINT: minio:9000
+      OPENEDT_S3_ACCESS_KEY: ${OPENEDT_S3_ACCESS_KEY:?set OPENEDT_S3_ACCESS_KEY}
+      OPENEDT_S3_SECRET_KEY: ${OPENEDT_S3_SECRET_KEY:?set OPENEDT_S3_SECRET_KEY}
+      OPENEDT_S3_BUCKET: openedt-artifacts
+      OPENEDT_S3_REGION: ${OPENEDT_S3_REGION:-us-east-1}
+      OPENEDT_S3_USE_SSL: "false"
+      OPENEDT_S3_BUCKET_LOOKUP: path
+      OPENEDT_MAX_UPLOAD_BYTES: "524288000"
+      OPENEDT_RATE_LIMIT_REQUESTS: ${OPENEDT_RATE_LIMIT_REQUESTS:-600}
+      OPENEDT_RATE_LIMIT_WINDOW: ${OPENEDT_RATE_LIMIT_WINDOW:-1m}
+      OPENEDT_TRUST_PROXY_HEADERS: "true"
+      OPENEDT_MALWARE_SCAN_URL: ${OPENEDT_MALWARE_SCAN_URL:-}
+      OPENEDT_MALWARE_SCAN_TOKEN: ${OPENEDT_MALWARE_SCAN_TOKEN:-}
+      OPENEDT_MALWARE_SCAN_TIMEOUT: ${OPENEDT_MALWARE_SCAN_TIMEOUT:-2m}
+      OPENEDT_MIGRATION_TIMEOUT: 2m
+      DATABASE_URL: ${OPENEDT_DATABASE_URL:?set OPENEDT_DATABASE_URL}
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    networks:
+      - app
+      - data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=768m
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 768m
+
+  worker:
+    <<: *service-defaults
+    build:
+      context: ../../
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      DATABASE_URL: ${OPENEDT_DATABASE_URL:?set OPENEDT_DATABASE_URL}
+      OPENEDT_WORKER_ID: compose-worker-1
+      OPENEDT_WORKER_JOB_TYPES: webhook.deliver
+      OPENEDT_WORKER_POLL_INTERVAL: 2s
+      OPENEDT_ARTIFACT_STORAGE_BACKEND: s3
+      OPENEDT_S3_ENDPOINT: minio:9000
+      OPENEDT_S3_ACCESS_KEY: ${OPENEDT_S3_ACCESS_KEY:?set OPENEDT_S3_ACCESS_KEY}
+      OPENEDT_S3_SECRET_KEY: ${OPENEDT_S3_SECRET_KEY:?set OPENEDT_S3_SECRET_KEY}
+      OPENEDT_S3_BUCKET: openedt-artifacts
+      OPENEDT_S3_REGION: ${OPENEDT_S3_REGION:-us-east-1}
+      OPENEDT_S3_USE_SSL: "false"
+      OPENEDT_S3_BUCKET_LOOKUP: path
+      OPENEDT_MIGRATION_TIMEOUT: 2m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    networks:
+      - app
+      - data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=768m
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 768m
+
+  web:
+    <<: *service-defaults
+    build:
+      context: ../../
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_OPENEDT_API_URL: https://${OPENEDT_DOMAIN:?set OPENEDT_DOMAIN}
+        VITE_OPENEDT_OIDC_ISSUER: ${OPENEDT_OIDC_ISSUER:?set OPENEDT_OIDC_ISSUER}
+        VITE_OPENEDT_OIDC_CLIENT_ID: ${OPENEDT_OIDC_CLIENT_ID:?set OPENEDT_OIDC_CLIENT_ID}
+        VITE_OPENEDT_OIDC_SCOPE: ${OPENEDT_OIDC_SCOPE:-openid profile email}
+        VITE_OPENEDT_OIDC_REDIRECT_URI: https://${OPENEDT_DOMAIN:?set OPENEDT_DOMAIN}/auth/callback
+        VITE_OPENEDT_OIDC_POST_LOGOUT_REDIRECT_URI: https://${OPENEDT_DOMAIN:?set OPENEDT_DOMAIN}
+    expose:
+      - "8080"
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks:
+      - edge
+      - app
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cpus: 0.5
+    mem_limit: 128m
+
+  caddy:
+    <<: *service-defaults
+    image: caddy:2.11.3-alpine
+    environment:
+      OPENEDT_DOMAIN: ${OPENEDT_DOMAIN:?set OPENEDT_DOMAIN}
+      OPENEDT_ACME_EMAIL: ${OPENEDT_ACME_EMAIL:?set OPENEDT_ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - edge
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    cpus: 0.5
+    mem_limit: 128m
+
+networks:
+  edge:
+  app:
+  data:
+    internal: true
+
+volumes:
+  pgdata:
+  miniodata:
+  caddydata:
+  caddyconfig:

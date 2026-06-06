@@ -1,0 +1,29 @@
+[Unit]
+Description=OpenEDT parser worker
+Documentation=https://github.com/openedt/openedt/blob/main/docs/admin-guide/parser-sandbox.md
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/openedt
+EnvironmentFile=/etc/openedt/openedt-parser-worker.env
+ExecStart=/opt/openedt/bin/openedt-worker
+User=openedt-worker
+Group=openedt-worker
+SupplementaryGroups=docker
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/var/lib/openedt/parser-worker
+StateDirectory=openedt/parser-worker
+UMask=0077
+LockPersonality=true
+RestrictSUIDSGID=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target

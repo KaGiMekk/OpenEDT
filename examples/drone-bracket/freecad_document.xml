@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document SchemaVersion="4" ProgramVersion="0.21">
+  <Objects Count="3">
+    <Object name="Body" type="PartDesign::Body">
+      <Properties>
+        <Property name="Label" type="App::PropertyString">
+          <String value="Sensor bracket body"/>
+        </Property>
+        <Property name="PartNumber" type="App::PropertyString">
+          <String value="PRT-0008"/>
+        </Property>
+        <Property name="Revision" type="App::PropertyString">
+          <String value="B"/>
+        </Property>
+        <Property name="Material" type="App::PropertyString">
+          <String value="Al 6061-T6"/>
+        </Property>
+      </Properties>
+    </Object>
+    <Object name="Pad" type="PartDesign::Pad">
+      <Properties>
+        <Property name="Label" type="App::PropertyString">
+          <String value="Base extrusion"/>
+        </Property>
+      </Properties>
+    </Object>
+    <Object name="Hole001" type="PartDesign::Hole">
+      <Properties>
+        <Property name="Label" type="App::PropertyString">
+          <String value="M4 mounting hole"/>
+        </Property>
+      </Properties>
+    </Object>
+  </Objects>
+</Document>

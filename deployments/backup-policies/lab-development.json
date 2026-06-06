@@ -1,0 +1,54 @@
+{
+  "policy_version": "openedt.backup_policy.v1",
+  "name": "Lab or development deployment",
+  "description": "Lower-cost policy for non-production labs that still need restorable engineering data.",
+  "deployment": {
+    "type": "docker_compose",
+    "compose_file": "deployments/docker-compose/docker-compose.yml",
+    "production_project_name": "docker-compose",
+    "drill_project_name": "openedt-lab-drill"
+  },
+  "objectives": {
+    "rpo_hours": 48,
+    "rto_hours": 8
+  },
+  "schedule": {
+    "frequency": "daily",
+    "retention_days": 14,
+    "backup_window_local": "02:15",
+    "run_before_migrations": true
+  },
+  "encryption": {
+    "required": false,
+    "method": "age",
+    "recipient_env": "OPENEDT_BACKUP_AGE_RECIPIENT"
+  },
+  "offsite": {
+    "required": true,
+    "minimum_copies": 1,
+    "target": "encrypted removable media or lab-managed storage"
+  },
+  "restore_drill": {
+    "frequency": "quarterly",
+    "minimum_checks": [
+      "backup_validate",
+      "restore_dry_run",
+      "isolated_restore",
+      "healthz",
+      "representative_project_review",
+      "record_duration"
+    ]
+  },
+  "data_scope": {
+    "includes": [
+      "postgres_database",
+      "object_storage",
+      "minio_volume",
+      "compose_snapshot"
+    ],
+    "excludes": [
+      "local_developer_env_files",
+      "identity_provider_configuration"
+    ]
+  }
+}

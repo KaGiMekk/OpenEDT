@@ -1,0 +1,2399 @@
+openapi: 3.1.0
+info:
+  title: OpenEDT API
+  version: 0.1.0
+  summary: REST API for the OpenEDT engineering digital-thread graph.
+  description: >
+    The current implementation supports development header authentication,
+    project-scoped API keys, and OIDC bearer JWT authentication. Send
+    X-OpenEDT-Actor-ID as a UUID for dev auth, Authorization: Bearer <token>
+    for API-key auth, or an RS256 OIDC JWT when OPENEDT_AUTH_MODE=oidc.
+servers:
+  - url: http://localhost:8080
+security:
+  - DevActor: []
+  - APIKeyBearer: []
+  - OIDCBearer: []
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        "200":
+          description: API and backing store are healthy.
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      description: Exposes Prometheus text-format API metrics for request counts, latency, errors, uploads, impact analysis, and baseline creation.
+      security: []
+      responses:
+        "200":
+          description: Prometheus metrics text.
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/v1/orgs:
+    post:
+      summary: Create an organization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrganization"
+      responses:
+        "201":
+          description: Organization created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+  /api/v1/orgs/{org_id}/members:
+    get:
+      summary: List organization members
+      parameters:
+        - $ref: "#/components/parameters/OrgID"
+      responses:
+        "200":
+          description: Organization members.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  members:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/OrganizationMember"
+    post:
+      summary: Add or update an organization member
+      parameters:
+        - $ref: "#/components/parameters/OrgID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddOrganizationMember"
+      responses:
+        "201":
+          description: Organization member added or updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationMember"
+  /api/v1/orgs/{org_id}/audit-events:
+    get:
+      summary: List organization audit events
+      description: Lists organization-scoped and project-scoped audit events for an organization.
+      parameters:
+        - $ref: "#/components/parameters/OrgID"
+      responses:
+        "200":
+          description: Organization audit events.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditEvent"
+  /api/v1/projects:
+    post:
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProject"
+      responses:
+        "201":
+          description: Project created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+  /api/v1/projects/{project_id}:
+    get:
+      summary: Get a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200":
+          description: Project detail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+  /api/v1/projects/{project_id}/nodes:
+    get:
+      summary: List graph nodes
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: node_type
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Nodes.
+    post:
+      summary: Create a graph node
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNode"
+      responses:
+        "201":
+          description: Node created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+  /api/v1/projects/{project_id}/nodes/{node_id}:
+    get:
+      summary: Get a graph node
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: node_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Node detail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+    patch:
+      summary: Create a node revision
+      description: Creates a new immutable revision for the graph node and makes it the node's current revision.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: node_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNodeRevision"
+      responses:
+        "200":
+          description: Node updated to the new current revision.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+    delete:
+      summary: Archive a graph node
+      description: Sets `archived_at` on the graph node, archives incident graph edges, and removes the node from active reads, search, traversal, exports, and new baseline snapshots.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: node_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Node archived.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+  /api/v1/projects/{project_id}/nodes/{node_id}/artifacts:
+    get:
+      summary: List artifact links for a graph node
+      description: Returns active artifact attachments for the node. Archived artifacts and archived links are excluded.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: node_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Artifact links for the node.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  artifact_links:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ArtifactLink"
+  /api/v1/projects/{project_id}/requirements/{node_id}/approve:
+    post:
+      summary: Approve a requirement
+      description: Creates a new immutable node revision with status `approved`. Requires `review.approve`.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: node_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveRequirement"
+      responses:
+        "200":
+          description: Requirement approved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+  /api/v1/projects/{project_id}/evidence/{node_id}/review:
+    post:
+      summary: Accept or reject evidence
+      description: Creates a new immutable node revision with status `accepted` or `rejected`. Requires `review.approve`.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: node_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewEvidence"
+      responses:
+        "200":
+          description: Evidence reviewed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+  /api/v1/projects/{project_id}/edges:
+    post:
+      summary: Create a graph edge
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEdge"
+      responses:
+        "201":
+          description: Edge created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Edge"
+  /api/v1/projects/{project_id}/edges/{edge_id}:
+    patch:
+      summary: Create an edge revision
+      description: Creates a new immutable revision for traceability link metadata and makes it the edge's current revision.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: edge_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEdgeRevision"
+      responses:
+        "200":
+          description: Edge updated to the new current revision.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Edge"
+    delete:
+      summary: Archive a graph edge
+      description: Sets `archived_at` on the traceability link. Archived edges are excluded from active graph traversal, exports, and new baseline snapshots.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: edge_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Edge archived.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Edge"
+  /api/v1/projects/{project_id}/members:
+    get:
+      summary: List project members
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200":
+          description: Project members.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  members:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProjectMember"
+    post:
+      summary: Add or update a project member
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddProjectMember"
+      responses:
+        "201":
+          description: Project member added or updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectMember"
+  /api/v1/projects/{project_id}/api-keys:
+    get:
+      summary: List project API keys
+      description: Lists project-scoped API key metadata. Plaintext tokens are never returned after creation.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200":
+          description: API keys.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  api_keys:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/APIKey"
+    post:
+      summary: Create a project API key
+      description: Creates a service-account project member and returns the plaintext token once.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectAPIKey"
+      responses:
+        "201":
+          description: API key created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateProjectAPIKeyResponse"
+  /api/v1/projects/{project_id}/api-keys/{api_key_id}:
+    delete:
+      summary: Revoke a project API key
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: api_key_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: API key revoked.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIKey"
+  /api/v1/projects/{project_id}/parser-jobs:
+    get:
+      summary: List parser jobs
+      description: Returns project-scoped `parser.run` jobs for trusted parser operators.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Parser jobs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobs:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Job"
+    post:
+      summary: Enqueue a parser job
+      description: Creates a queued `parser.run` job. The worker validates plugin roots, uploaded artifact or input paths, image allowlists, digest policy, and optional image signatures before executing the parser sandbox.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateParserJob"
+      responses:
+        "201":
+          description: Parser job queued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+  /api/v1/projects/{project_id}/webhooks:
+    get:
+      summary: List project webhook subscriptions
+      description: Requires `webhook.manage`. Secrets are never returned; `has_secret` indicates whether a signing secret is configured.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200":
+          description: Webhook subscriptions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  webhooks:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WebhookSubscription"
+    post:
+      summary: Create a project webhook subscription
+      description: Requires `webhook.manage`. Supported events are import commit, baseline creation, and impact completion.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWebhookSubscription"
+      responses:
+        "201":
+          description: Webhook subscription created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookSubscription"
+  /api/v1/projects/{project_id}/webhooks/{webhook_id}:
+    delete:
+      summary: Archive a project webhook subscription
+      description: Disables future deliveries for the subscription. Requires `webhook.manage`.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: webhook_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Webhook subscription archived.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookSubscription"
+  /api/v1/projects/{project_id}/graph/neighborhood:
+    get:
+      summary: Traverse a graph neighborhood
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: start_node_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: max_depth
+          in: query
+          schema:
+            type: integer
+            default: 2
+        - name: direction
+          in: query
+          schema:
+            type: string
+            enum: [in, out, both]
+      responses:
+        "200":
+          description: Graph neighborhood.
+  /api/v1/projects/{project_id}/impact:
+    post:
+      summary: Run change impact analysis
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImpactRequest"
+      responses:
+        "200":
+          description: Impact report.
+  /api/v1/projects/{project_id}/exports/graph:
+    get:
+      summary: Export the project graph
+      description: Exports the active project graph as JSONL, nodes CSV, or edges CSV. JSONL records include schema_version `openedt.graph_export.v1`.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [jsonl, nodes_csv, edges_csv]
+            default: jsonl
+      responses:
+        "200":
+          description: Project graph export. JSONL records are versioned as `openedt.graph_export.v1`.
+          content:
+            application/x-ndjson:
+              schema:
+                type: string
+            text/csv:
+              schema:
+                type: string
+  /api/v1/projects/{project_id}/exports/traceability:
+    get:
+      summary: Export requirement traceability
+      description: Exports the requirement traceability matrix as CSV or Markdown.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [csv, markdown]
+            default: csv
+      responses:
+        "200":
+          description: Traceability matrix export.
+          content:
+            text/csv:
+              schema:
+                type: string
+            text/markdown:
+              schema:
+                type: string
+  /api/v1/projects/{project_id}/exports/impact:
+    get:
+      summary: Export a change-impact report
+      description: Runs impact analysis and exports the result as Markdown or JSON.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: start_node_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: max_depth
+          in: query
+          schema:
+            type: integer
+            default: 4
+        - name: direction
+          in: query
+          schema:
+            type: string
+            enum: [in, out, both]
+            default: both
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [markdown, json]
+            default: markdown
+      responses:
+        "200":
+          description: Change-impact report export.
+          content:
+            text/markdown:
+              schema:
+                type: string
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImpactResponse"
+  /api/v1/projects/{project_id}/exports/artifacts:
+    get:
+      summary: Export artifact manifest
+      description: Exports immutable artifact metadata and deduplicated artifact blob records as JSON.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200":
+          description: Artifact manifest export.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactManifestExport"
+  /api/v1/projects/{project_id}/exports/baselines:
+    get:
+      summary: Export baseline manifest
+      description: Exports baseline snapshots, flattened baseline item records, and reviewer signatures as JSON.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200":
+          description: Baseline manifest export.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaselineManifestExport"
+  /api/v1/projects/{project_id}/search:
+    get:
+      summary: Search project graph resources
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 25
+      responses:
+        "200":
+          description: Search results.
+  /api/v1/projects/{project_id}/requirements/coverage:
+    get:
+      summary: Get requirement coverage report
+      description: Returns requirement allocation, verification, evidence, and coverage-gap status for the project.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200":
+          description: Requirement coverage report.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequirementCoverageReport"
+  /api/v1/projects/{project_id}/quality/summary:
+    get:
+      summary: Get quality summary report
+      description: Returns failed-inspection buckets, feature inspection coverage, requirements linked to failed inspections, and open nonconformities.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200":
+          description: Quality summary report.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QualitySummaryReport"
+  /api/v1/projects/{project_id}/manufacturing-routes:
+    post:
+      summary: Create a manufacturing route with operations
+      description: Creates a manufacturing_route node, operation nodes, optional inspection_plan nodes, and typed route/operation/inspection edges.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateManufacturingRoute"
+      responses:
+        "201":
+          description: Manufacturing route created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManufacturingRouteResponse"
+  /api/v1/projects/{project_id}/inspection-results:
+    post:
+      summary: Record an inspection result
+      description: Creates an inspection_result node, links it to an inspection plan, optionally links feature/operation evidence, and creates a nonconformity for failed results.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInspectionResult"
+      responses:
+        "201":
+          description: Inspection result recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InspectionResultResponse"
+  /api/v1/projects/{project_id}/audit-events:
+    get:
+      summary: List project audit events
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Audit events.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditEvent"
+  /api/v1/projects/{project_id}/artifacts:
+    post:
+      summary: Upload an artifact and create an immutable metadata record
+      description: Accepts files that pass the configured upload size and extension policy, computes a SHA-256 content address, and stores the blob through the configured local or S3-compatible backend. The default allowlist covers CAD, BOM, simulation/evidence, image, PDF, Markdown, and text artifacts.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                artifact_type:
+                  type: string
+      responses:
+        "201":
+          description: Artifact created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artifact"
+  /api/v1/projects/{project_id}/artifacts/{artifact_id}:
+    get:
+      summary: Get artifact metadata
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: artifact_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Artifact detail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artifact"
+    delete:
+      summary: Archive artifact metadata
+      description: Sets `archived_at` on the artifact metadata record and removes it from artifact reads, exports, and search results. Content-addressed blob metadata and stored content are retained for policy-controlled retention.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: artifact_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Artifact archived.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artifact"
+  /api/v1/projects/{project_id}/artifacts/{artifact_id}/content:
+    get:
+      summary: Download authorized artifact content
+      description: Streams immutable artifact content from the configured local or S3-compatible backend after a project-read authorization check. Supports ETag revalidation and byte ranges.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: artifact_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Complete artifact content.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "206":
+          description: Requested byte range.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Content matches the supplied ETag.
+  /api/v1/projects/{project_id}/artifacts/{artifact_id}/links:
+    get:
+      summary: List artifact links
+      description: Returns active graph-node attachments for the artifact. Archived artifacts, archived nodes, and archived links are excluded.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: artifact_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Artifact links.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  artifact_links:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ArtifactLink"
+    post:
+      summary: Attach artifact metadata to a graph node
+      description: Creates an active artifact-to-node link for evidence, references, work instructions, source files, simulation results, or inspection records.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - name: artifact_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateArtifactLink"
+      responses:
+        "201":
+          description: Artifact link created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactLink"
+  /api/v1/projects/{project_id}/imports:
+    post:
+      summary: Create an import preview from a parser manifest
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportManifest"
+      responses:
+        "201":
+          description: Import preview created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportPreview"
+  /api/v1/projects/{project_id}/imports/{import_id}:
+    get:
+      summary: Get an import preview
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/ImportID"
+      responses:
+        "200":
+          description: Import preview.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportPreview"
+  /api/v1/projects/{project_id}/imports/{import_id}/commit:
+    post:
+      summary: Commit an import preview into the graph
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/ImportID"
+      responses:
+        "200":
+          description: Import committed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportCommitResponse"
+  /api/v1/projects/{project_id}/baselines:
+    post:
+      summary: Create an immutable baseline snapshot
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBaseline"
+      responses:
+        "201":
+          description: Baseline created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Baseline"
+  /api/v1/projects/{project_id}/baselines/{baseline_id}:
+    get:
+      summary: Get a baseline snapshot
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/BaselineID"
+      responses:
+        "200":
+          description: Baseline detail.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Baseline"
+  /api/v1/projects/{project_id}/baselines/{baseline_id}/sign:
+    post:
+      summary: Sign a baseline review decision
+      description: Records an immutable reviewer approval or rejection signature for a locked baseline. Requires `review.approve`.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/BaselineID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBaselineSignature"
+      responses:
+        "201":
+          description: Baseline signature created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaselineSignature"
+  /api/v1/projects/{project_id}/baselines/{baseline_id}/compare:
+    get:
+      summary: Compare two baseline snapshots
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/BaselineID"
+        - name: target_baseline_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Baseline comparison.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BaselineCompare"
+components:
+  securitySchemes:
+    DevActor:
+      type: apiKey
+      in: header
+      name: X-OpenEDT-Actor-ID
+      description: Development identity header. Must be a UUID.
+    APIKeyBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: OpenEDT API key
+      description: Project-scoped service-account API key.
+    OIDCBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256 OIDC JWT validated against the configured issuer, audience, and JWKS.
+  parameters:
+    OrgID:
+      name: org_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ProjectID:
+      name: project_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    BaselineID:
+      name: baseline_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ImportID:
+      name: import_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    CreateOrganization:
+      type: object
+      required: [slug, name]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+    Organization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    CreateProject:
+      type: object
+      required: [org_id, key, name]
+      properties:
+        org_id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        unit_system:
+          type: string
+          enum: [SI, US, mixed]
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        org_id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        unit_system:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        auth_subject:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    AddOrganizationMember:
+      type: object
+      required: [user_id, email, display_name, role]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, engineer, reviewer, viewer, service_account]
+    OrganizationMember:
+      type: object
+      properties:
+        org_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [owner, admin, engineer, reviewer, viewer, service_account]
+        created_at:
+          type: string
+          format: date-time
+    AddProjectMember:
+      type: object
+      required: [user_id, email, display_name, role]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, engineer, reviewer, viewer, service_account]
+    ProjectMember:
+      type: object
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [owner, admin, engineer, reviewer, viewer, service_account]
+        created_at:
+          type: string
+          format: date-time
+    APIKey:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        key_prefix:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+            enum: [project.read, project.write, artifact.upload, graph.write, baseline.compare, review.approve, parser.enqueue, webhook.manage]
+        created_by:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        last_used_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: string
+          format: date-time
+    CreateProjectAPIKey:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        scopes:
+          type: array
+          description: Defaults to service-account scopes when omitted.
+          items:
+            type: string
+            enum: [project.read, project.write, artifact.upload, graph.write, baseline.compare, review.approve, parser.enqueue, webhook.manage]
+    CreateProjectAPIKeyResponse:
+      type: object
+      properties:
+        api_key:
+          $ref: "#/components/schemas/APIKey"
+        token:
+          type: string
+          description: Plaintext bearer token. Store it immediately; it is not returned again.
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        job_type:
+          type: string
+        status:
+          type: string
+          enum: [queued, running, completed, failed, cancelled]
+        priority:
+          type: integer
+        payload:
+          type: object
+          description: Worker-owned job payload. Completed `parser.run` jobs add `import_preview_id`, preview counts, parser metadata, and `source_file_name`.
+        attempts:
+          type: integer
+        max_attempts:
+          type: integer
+        run_after:
+          type: string
+          format: date-time
+        locked_by:
+          type: string
+        locked_at:
+          type: string
+          format: date-time
+        error:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+    CreateParserJob:
+      type: object
+      required: [plugin_script_path]
+      description: Provide either `input_path` for a host-visible file or `artifact_id` for an uploaded local artifact.
+      properties:
+        plugin_script_path:
+          type: string
+          description: Host-visible parser script path under the worker's configured plugin roots.
+        input_path:
+          type: string
+          description: Host-visible input file path for the parser worker. Optional when `artifact_id` is provided.
+        artifact_id:
+          type: string
+          format: uuid
+          description: Uploaded artifact metadata record to use as parser input when `input_path` is omitted.
+        interpreter:
+          type: string
+          description: Optional interpreter command inside the parser container. Defaults to python.
+    CreateWebhookSubscription:
+      type: object
+      required: [event_type, target_url]
+      properties:
+        event_type:
+          type: string
+          enum: [import.committed, baseline.created, impact.completed]
+        target_url:
+          type: string
+          format: uri
+        secret:
+          type: string
+          description: Optional HMAC-SHA256 signing secret. It is accepted on create but never returned.
+    WebhookSubscription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+          enum: [import.committed, baseline.created, impact.completed]
+        target_url:
+          type: string
+          format: uri
+        has_secret:
+          type: boolean
+        created_by:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        archived_at:
+          type: string
+          format: date-time
+    CreateNode:
+      type: object
+      required: [node_type, title, status]
+      properties:
+        node_type:
+          type: string
+        external_key:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        properties:
+          type: object
+    CreateNodeRevision:
+      type: object
+      required: [title, status]
+      properties:
+        title:
+          type: string
+        status:
+          type: string
+        properties:
+          type: object
+        change_reason:
+          type: string
+    ApproveRequirement:
+      type: object
+      properties:
+        comment:
+          type: string
+    ReviewEvidence:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [accepted, rejected]
+        comment:
+          type: string
+    Node:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        node_type:
+          type: string
+        external_key:
+          type: string
+        current_revision:
+          type: object
+        archived_at:
+          type: string
+          format: date-time
+    Edge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        edge_type:
+          type: string
+        src_node_id:
+          type: string
+          format: uuid
+        dst_node_id:
+          type: string
+          format: uuid
+        current_revision:
+          type: object
+        archived_at:
+          type: string
+          format: date-time
+    CreateManufacturingRoute:
+      type: object
+      required: [part_node_id, route_key, title, operations]
+      properties:
+        part_node_id:
+          type: string
+          format: uuid
+        route_key:
+          type: string
+          example: ROUTE-PRT-0008-B
+        title:
+          type: string
+        status:
+          type: string
+          default: draft
+        description:
+          type: string
+        operations:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/CreateRouteOperation"
+    CreateRouteOperation:
+      type: object
+      required: [sequence, operation_type]
+      properties:
+        sequence:
+          type: integer
+          minimum: 1
+        operation_type:
+          type: string
+          enum:
+            - additive_manufacturing
+            - cnc_milling
+            - cnc_turning
+            - laser_cutting
+            - sheet_metal_bending
+            - welding
+            - heat_treatment
+            - surface_finishing
+            - assembly
+            - inspection
+            - packaging
+            - other
+        title:
+          type: string
+        status:
+          type: string
+          default: draft
+        machine:
+          type: string
+        tool:
+          type: string
+        fixture:
+          type: string
+        setup:
+          type: string
+        material:
+          type: string
+        target_tolerance:
+          type: string
+        cycle_time_min:
+          type: number
+          minimum: 0
+        inspection_method:
+          type: string
+        feature_node_id:
+          type: string
+          format: uuid
+        process_capability_cp:
+          type: number
+          minimum: 0
+        process_capability_cpk:
+          type: number
+          minimum: 0
+        expected_scrap_rate:
+          type: number
+          minimum: 0
+          maximum: 1
+        work_instruction_node_id:
+          type: string
+          format: uuid
+    ManufacturingRouteResponse:
+      type: object
+      properties:
+        route:
+          $ref: "#/components/schemas/Node"
+        operations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ManufacturingOperation"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Edge"
+    ManufacturingOperation:
+      type: object
+      properties:
+        operation:
+          $ref: "#/components/schemas/Node"
+        inspection_plan:
+          $ref: "#/components/schemas/Node"
+    CreateInspectionResult:
+      type: object
+      required: [inspection_plan_node_id, result_key]
+      properties:
+        inspection_plan_node_id:
+          type: string
+          format: uuid
+        feature_node_id:
+          type: string
+          format: uuid
+        operation_node_id:
+          type: string
+          format: uuid
+        result_key:
+          type: string
+          example: INS-0031-WIDTH-03
+        title:
+          type: string
+        result:
+          type: string
+          enum: [pass, fail, pending]
+          description: Optional when nominal, lower_tol, upper_tol, and measured are all provided.
+        part_number:
+          type: string
+        revision:
+          type: string
+        feature_id:
+          type: string
+        nominal:
+          type: number
+        lower_tol:
+          type: number
+        upper_tol:
+          type: number
+        measured:
+          type: number
+        unit:
+          type: string
+        machine:
+          type: string
+        operator:
+          type: string
+        measured_at:
+          type: string
+          format: date-time
+    InspectionResultResponse:
+      type: object
+      properties:
+        result:
+          $ref: "#/components/schemas/Node"
+        nonconformity:
+          $ref: "#/components/schemas/Node"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Edge"
+    RequirementCoverageReport:
+      type: object
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        summary:
+          type: object
+          additionalProperties:
+            type: integer
+        requirements:
+          type: array
+          items:
+            $ref: "#/components/schemas/RequirementCoverage"
+    RequirementCoverage:
+      type: object
+      properties:
+        requirement_id:
+          type: string
+          format: uuid
+        external_key:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        coverage:
+          type: string
+          enum: [complete, unallocated, unverified, evidence_missing]
+        allocated_to:
+          type: array
+          items:
+            $ref: "#/components/schemas/CoverageLink"
+        verified_by:
+          type: array
+          items:
+            $ref: "#/components/schemas/CoverageLink"
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/CoverageLink"
+        gaps:
+          type: array
+          items:
+            type: string
+    CoverageLink:
+      type: object
+      properties:
+        node_id:
+          type: string
+          format: uuid
+        node_type:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        edge_id:
+          type: string
+          format: uuid
+        edge_type:
+          type: string
+        accepted:
+          type: boolean
+    QualitySummaryReport:
+      type: object
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        summary:
+          type: object
+          additionalProperties:
+            type: integer
+        failures_by_part_revision:
+          type: array
+          items:
+            $ref: "#/components/schemas/QualityFailureBucket"
+        failures_by_feature:
+          type: array
+          items:
+            $ref: "#/components/schemas/QualityFailureBucket"
+        failures_by_operation:
+          type: array
+          items:
+            $ref: "#/components/schemas/QualityFailureBucket"
+        feature_inspection_coverage:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureInspectionCoverage"
+        requirements_with_failed_inspections:
+          type: array
+          items:
+            $ref: "#/components/schemas/FailedRequirement"
+        open_nonconformities:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenNonconformity"
+    QualityFailureBucket:
+      type: object
+      properties:
+        key:
+          type: string
+        node_id:
+          type: string
+          format: uuid
+        node_type:
+          type: string
+        external_key:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        part_number:
+          type: string
+        revision:
+          type: string
+        count:
+          type: integer
+    FeatureInspectionCoverage:
+      type: object
+      properties:
+        feature_id:
+          type: string
+          format: uuid
+        external_key:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        coverage:
+          type: string
+          enum: [uncovered, planned, inspected, failing]
+        inspection_plan_count:
+          type: integer
+        inspection_result_count:
+          type: integer
+        failed_inspection_count:
+          type: integer
+    FailedRequirement:
+      type: object
+      properties:
+        requirement_id:
+          type: string
+          format: uuid
+        external_key:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        failed_inspection_count:
+          type: integer
+        open_nonconformity_count:
+          type: integer
+        failed_inspections:
+          type: array
+          items:
+            $ref: "#/components/schemas/QualityLinkedNode"
+        open_nonconformities:
+          type: array
+          items:
+            $ref: "#/components/schemas/QualityLinkedNode"
+    OpenNonconformity:
+      type: object
+      properties:
+        nonconformity_id:
+          type: string
+          format: uuid
+        external_key:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        inspection_result:
+          $ref: "#/components/schemas/QualityLinkedNode"
+        target_nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/QualityLinkedNode"
+    QualityLinkedNode:
+      type: object
+      properties:
+        node_id:
+          type: string
+          format: uuid
+        node_type:
+          type: string
+        external_key:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+    CreateEdge:
+      type: object
+      required: [edge_type, src_node_id, dst_node_id]
+      properties:
+        edge_type:
+          type: string
+        src_node_id:
+          type: string
+          format: uuid
+        dst_node_id:
+          type: string
+          format: uuid
+        rationale:
+          type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        properties:
+          type: object
+    CreateEdgeRevision:
+      type: object
+      properties:
+        rationale:
+          type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        properties:
+          type: object
+    ImpactRequest:
+      type: object
+      required: [start_node_id]
+      properties:
+        start_node_id:
+          type: string
+          format: uuid
+        max_depth:
+          type: integer
+          default: 4
+        direction:
+          type: string
+          enum: [in, out, both]
+        include_edge_types:
+          type: array
+          items:
+            type: string
+        exclude_node_types:
+          type: array
+          items:
+            type: string
+        include_paths:
+          type: boolean
+        risk_weighting:
+          type: boolean
+    ImpactResponse:
+      type: object
+      properties:
+        start_node:
+          $ref: "#/components/schemas/Node"
+        summary:
+          type: object
+          additionalProperties:
+            type: integer
+        impacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Impact"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Edge"
+        meta:
+          type: object
+    Impact:
+      type: object
+      properties:
+        node_id:
+          type: string
+          format: uuid
+        node_type:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        depth:
+          type: integer
+        impact_score:
+          type: integer
+        path:
+          type: array
+          items:
+            type: string
+            format: uuid
+        reason:
+          type: string
+    CreateBaseline:
+      type: object
+      required: [name, baseline_type]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        baseline_type:
+          type: string
+          enum:
+            - concept_review
+            - prototype_review
+            - design_review
+            - manufacturing_release
+            - customer_release
+            - audit_snapshot
+        created_by:
+          type: string
+          format: uuid
+    CreateBaselineSignature:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approved, rejected]
+        comment:
+          type: string
+    Baseline:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        baseline_type:
+          type: string
+        created_by:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        locked:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BaselineItem"
+        signatures:
+          type: array
+          items:
+            $ref: "#/components/schemas/BaselineSignature"
+    BaselineItem:
+      type: object
+      properties:
+        baseline_id:
+          type: string
+          format: uuid
+        item_type:
+          type: string
+          enum: [node, edge, artifact]
+        item_id:
+          type: string
+          format: uuid
+        revision_id:
+          type: string
+          format: uuid
+    BaselineSignature:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        baseline_id:
+          type: string
+          format: uuid
+        signer_id:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum: [approved, rejected]
+        comment:
+          type: string
+        signed_at:
+          type: string
+          format: date-time
+    BaselineCompare:
+      type: object
+      properties:
+        source_baseline:
+          $ref: "#/components/schemas/Baseline"
+        target_baseline:
+          $ref: "#/components/schemas/Baseline"
+        summary:
+          type: object
+          additionalProperties:
+            type: integer
+        added:
+          type: array
+          items:
+            $ref: "#/components/schemas/BaselineDiffItem"
+        removed:
+          type: array
+          items:
+            $ref: "#/components/schemas/BaselineDiffItem"
+        changed:
+          type: array
+          items:
+            $ref: "#/components/schemas/BaselineDiffItem"
+    BaselineDiffItem:
+      type: object
+      properties:
+        item_type:
+          type: string
+        item_id:
+          type: string
+          format: uuid
+        from_revision_id:
+          type: string
+          format: uuid
+        to_revision_id:
+          type: string
+          format: uuid
+    BaselineManifestExport:
+      type: object
+      properties:
+        schema_version:
+          type: string
+          example: openedt.baseline_manifest.v1
+        project_id:
+          type: string
+          format: uuid
+        baselines:
+          type: array
+          items:
+            $ref: "#/components/schemas/Baseline"
+        baseline_items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BaselineItem"
+        baseline_signatures:
+          type: array
+          items:
+            $ref: "#/components/schemas/BaselineSignature"
+    Artifact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        blob_id:
+          type: string
+          format: uuid
+        blob:
+          $ref: "#/components/schemas/ArtifactBlob"
+        artifact_type:
+          type: string
+        file_name:
+          type: string
+        parser_status:
+          type: string
+        parser_name:
+          type: string
+        parser_version:
+          type: string
+        metadata:
+          type: object
+        uploaded_by:
+          type: string
+          format: uuid
+        uploaded_at:
+          type: string
+          format: date-time
+        archived_at:
+          type: string
+          format: date-time
+    ArtifactLink:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        artifact_id:
+          type: string
+          format: uuid
+        node_id:
+          type: string
+          format: uuid
+        link_type:
+          type: string
+          enum: [evidence, reference, work_instruction, source, simulation_result, inspection_record]
+        rationale:
+          type: string
+        created_by:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        archived_at:
+          type: string
+          format: date-time
+    CreateArtifactLink:
+      type: object
+      required: [node_id]
+      properties:
+        node_id:
+          type: string
+          format: uuid
+        link_type:
+          type: string
+          default: evidence
+          enum: [evidence, reference, work_instruction, source, simulation_result, inspection_record]
+        rationale:
+          type: string
+    ArtifactBlob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sha256:
+          type: string
+        blake3:
+          type: string
+        byte_size:
+          type: integer
+          format: int64
+        mime_type:
+          type: string
+        storage_bucket:
+          type: string
+        storage_key:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    ArtifactManifestExport:
+      type: object
+      properties:
+        schema_version:
+          type: string
+          example: openedt.artifact_manifest.v1
+        project_id:
+          type: string
+          format: uuid
+        artifacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Artifact"
+        artifact_blobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArtifactBlob"
+        artifact_links:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArtifactLink"
+    ImportManifest:
+      type: object
+      required: [schema_version, parser, source_artifacts, nodes, edges]
+      properties:
+        schema_version:
+          type: string
+          const: openedt.import_manifest.v1
+        parser:
+          type: object
+          required: [name, version]
+          properties:
+            name:
+              type: string
+            version:
+              type: string
+        source_artifacts:
+          type: array
+          items:
+            type: object
+            properties:
+              artifact_id:
+                type: string
+              sha256:
+                type: string
+              file_name:
+                type: string
+        units:
+          type: object
+          additionalProperties:
+            type: string
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ManifestNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/ManifestEdge"
+        warnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportWarning"
+    ManifestNode:
+      type: object
+      required: [external_key, node_type, title]
+      properties:
+        external_key:
+          type: string
+        node_type:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        properties:
+          type: object
+    ManifestEdge:
+      type: object
+      required: [edge_type, src_external_key, dst_external_key]
+      properties:
+        edge_type:
+          type: string
+        src_external_key:
+          type: string
+        dst_external_key:
+          type: string
+        rationale:
+          type: string
+        confidence:
+          type: number
+        properties:
+          type: object
+    ImportWarning:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    ImportPreview:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [preview_ready, committed]
+        parser:
+          type: object
+        source_artifacts:
+          type: array
+          items:
+            type: object
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportNodePreview"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportEdgePreview"
+        warnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportWarning"
+        summary:
+          type: object
+          additionalProperties:
+            type: integer
+        created_at:
+          type: string
+          format: date-time
+        committed_at:
+          type: string
+          format: date-time
+    ImportNodePreview:
+      type: object
+      properties:
+        external_key:
+          type: string
+        node_type:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        action:
+          type: string
+          enum: [create, match_existing]
+        existing_node_id:
+          type: string
+          format: uuid
+        properties:
+          type: object
+    ImportEdgePreview:
+      type: object
+      properties:
+        edge_type:
+          type: string
+        src_external_key:
+          type: string
+        dst_external_key:
+          type: string
+        src_node_id:
+          type: string
+          format: uuid
+        dst_node_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum: [create]
+        rationale:
+          type: string
+        confidence:
+          type: number
+        properties:
+          type: object
+    ImportCommitResponse:
+      type: object
+      properties:
+        preview:
+          $ref: "#/components/schemas/ImportPreview"
+        created_nodes:
+          type: integer
+        matched_nodes:
+          type: integer
+        created_edges:
+          type: integer
+    AuditEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        org_id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        actor_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+        resource_type:
+          type: string
+        resource_id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+        ip_hash:
+          type: string
+        before:
+          type: object
+        after:
+          type: object
+        created_at:
+          type: string
+          format: date-time

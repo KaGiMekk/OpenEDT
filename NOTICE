@@ -1,0 +1,9 @@
+OpenEDT
+
+Copyright 2026 OpenEDT contributors.
+
+OpenEDT is licensed under the Apache License, Version 2.0.
+
+The optional Docker Compose object-storage service builds MinIO Community
+Edition from the upstream RELEASE.2025-10-15T17-29-55Z source tag. MinIO is a
+separate program licensed under GNU AGPLv3. See https://github.com/minio/minio.

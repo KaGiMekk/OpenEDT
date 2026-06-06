@@ -1,0 +1,29 @@
+{
+	email {$OPENEDT_ACME_EMAIL}
+	admin off
+}
+
+{$OPENEDT_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		-Server
+	}
+
+	request_body {
+		max_size 550MB
+	}
+
+	reverse_proxy web:8080 {
+		health_uri /healthz
+		health_interval 30s
+		health_timeout 5s
+		fail_duration 30s
+		max_fails 3
+	}
+}

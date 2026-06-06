@@ -1,0 +1,19 @@
+[Unit]
+Description=OpenEDT scheduled backup
+Documentation=https://github.com/openedt/openedt/blob/main/docs/admin-guide/backup-restore.md
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/openedt
+EnvironmentFile=-/etc/openedt/openedt-backup.env
+ExecStart=/usr/bin/python3 /opt/openedt/scripts/openedt_scheduled_backup.py run
+Nice=5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/opt/openedt/backups /var/backups/openedt

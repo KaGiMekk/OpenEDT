@@ -1,0 +1,5 @@
+item_number,part_number,revision,name,quantity,unit,material,mpn,supplier,cost,currency
+10,ASM-001,A,Drone sensor mount assembly,1,each,,,,
+20,PRT-0008,B,Sensor bracket,2,each,Al 6061-T6,BRKT-6061-B,OpenMachine,18.50,USD
+30,PRT-0012,A,M4 socket head bolt,8,each,Steel,BOLT-M4-16,FastenerCo,0.18,USD
+40,PRT-0015,A,Vibration isolator,4,each,Rubber,ISO-M3-10,MotionParts,1.90,USD

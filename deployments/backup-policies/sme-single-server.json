@@ -1,0 +1,56 @@
+{
+  "policy_version": "openedt.backup_policy.v1",
+  "name": "SME single-server production",
+  "description": "Default production policy for a single Docker Compose host.",
+  "deployment": {
+    "type": "docker_compose",
+    "compose_file": "/opt/openedt/deployments/docker-compose/docker-compose.yml",
+    "production_project_name": "openedt-prod",
+    "drill_project_name": "openedt-drill"
+  },
+  "objectives": {
+    "rpo_hours": 24,
+    "rto_hours": 4
+  },
+  "schedule": {
+    "frequency": "daily",
+    "retention_days": 30,
+    "backup_window_local": "02:15",
+    "run_before_migrations": true
+  },
+  "encryption": {
+    "required": true,
+    "method": "age",
+    "recipient_env": "OPENEDT_BACKUP_AGE_RECIPIENT"
+  },
+  "offsite": {
+    "required": true,
+    "minimum_copies": 1,
+    "target": "operator-managed encrypted object storage"
+  },
+  "restore_drill": {
+    "frequency": "monthly",
+    "minimum_checks": [
+      "backup_validate",
+      "restore_dry_run",
+      "isolated_restore",
+      "healthz",
+      "representative_project_review",
+      "artifact_access",
+      "record_duration"
+    ]
+  },
+  "data_scope": {
+    "includes": [
+      "postgres_database",
+      "object_storage",
+      "minio_volume",
+      "compose_snapshot"
+    ],
+    "excludes": [
+      "reverse_proxy_tls_keys",
+      "identity_provider_configuration",
+      "off_host_object_storage_lifecycle_rules"
+    ]
+  }
+}

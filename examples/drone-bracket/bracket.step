@@ -1,0 +1,13 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('OpenEDT demo bracket STEP metadata'),'2;1');
+FILE_NAME('bracket.step','2026-05-11T09:30:00+07:00',('OpenEDT'),('OpenEDT'),'OpenEDT parser fixture','OpenEDT','');
+FILE_SCHEMA(('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF'));
+ENDSEC;
+DATA;
+#10=PRODUCT('PRT-0008','Sensor bracket','Machined aluminum sensor bracket',(#11));
+#12=PRODUCT_DEFINITION_FORMATION('B','revision B',#10);
+#20=PRODUCT('ASM-001','Drone sensor mount assembly','Demo sensor mount assembly',(#21));
+#22=PRODUCT_DEFINITION_FORMATION('A','revision A',#20);
+ENDSEC;
+END-ISO-10303-21;

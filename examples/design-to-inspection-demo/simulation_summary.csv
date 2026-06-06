@@ -1,0 +1,3 @@
+simulation_key,solver,solver_version,part_number,revision,requirement_id,metric,value,unit,result,report_file,input_hash,output_hash,run_date
+SIM-FEA-LOAD-001,CalculiX,2.21,PRT-BRACKET,B,REQ-LOAD-001,max_von_mises_stress,132,MPa,pass,reports/bracket-load-fea.md,3b4bde2a3f2a0d31a9ab9d75f8463e18f6039a7c5cb5050e8c3523659f7d51a9,4e8f198c3a328f78bd52a41013c0b3c7dfbb66ab14c032339de5c401d07fa419,2026-05-10T18:30:00+07:00
+SIM-CLEARANCE-001,FreeCAD ClearanceCheck,1.0,ASM-DRONE-MOUNT,A,REQ-CLEAR-003,min_cable_clearance,8.4,mm,pass,reports/cable-clearance.md,982f4af8d7e9390ebc2043fd06e5f94b846d9119ad2f6ab66bfb31a7bf063f2c,2bca2063071d431129a7d94d6f48db924019287ef1222f4bc3b6fd8d42f7d543,2026-05-10T19:15:00+07:00

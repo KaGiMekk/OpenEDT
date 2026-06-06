@@ -1,0 +1,1253 @@
+{
+  "schema_version": "openedt.import_manifest.v1",
+  "parser": {
+    "name": "design_to_inspection_demo",
+    "version": "0.1.0"
+  },
+  "source_artifacts": [
+    {
+      "artifact_id": "demo-requirements",
+      "sha256": "963ff454817d0af3f4eeb29fea821237a28b9ac62505976d54aebfb6643bfecd",
+      "file_name": "requirements.csv"
+    },
+    {
+      "artifact_id": "demo-bom",
+      "sha256": "ac6347b0866ffcc3dacc23cc345c324d1caaeb4e379fdbeb36db544442b679e8",
+      "file_name": "bom.csv"
+    },
+    {
+      "artifact_id": "demo-manufacturing-route",
+      "sha256": "fcc01a820ee72eb93131e38ecfc8735ce074674b96fd4620c613595c8a54f29c",
+      "file_name": "manufacturing_route.csv"
+    },
+    {
+      "artifact_id": "demo-inspection",
+      "sha256": "90601c9054b503bb2dcf8ca0a076ab8aa804669e43cd70a302e96d782890af66",
+      "file_name": "inspection.csv"
+    },
+    {
+      "artifact_id": "demo-simulation-summary",
+      "sha256": "86f40d300b861a560afe972b947097d562fbf2c1f3b5cae950ba673c73fdbd16",
+      "file_name": "simulation_summary.csv"
+    },
+    {
+      "artifact_id": "demo-bracket-load-fea-report",
+      "sha256": "423923bb839fcb3d2232ed8fbeaca563973cd48ef32254df639370d9ae839f6e",
+      "file_name": "reports/bracket-load-fea.md"
+    },
+    {
+      "artifact_id": "demo-cable-clearance-report",
+      "sha256": "c0d98537f444808d442c2f9302170d98bdf8dde52fee1fa19d0151a1e0adbfb7",
+      "file_name": "reports/cable-clearance.md"
+    }
+  ],
+  "units": {
+    "length": "mm",
+    "mass": "g",
+    "force": "N",
+    "torque": "Nm",
+    "currency": "USD"
+  },
+  "nodes": [
+    {
+      "external_key": "REQ-LOAD-001",
+      "node_type": "requirement",
+      "title": "Axial load capacity",
+      "status": "approved",
+      "properties": {
+        "identifier": "REQ-LOAD-001",
+        "statement": "The mount shall withstand 500 N axial load without permanent deformation.",
+        "type": "functional",
+        "priority": "must"
+      }
+    },
+    {
+      "external_key": "REQ-MASS-002",
+      "node_type": "requirement",
+      "title": "Mass target",
+      "status": "approved",
+      "properties": {
+        "identifier": "REQ-MASS-002",
+        "statement": "The mount assembly shall have a mass below 180 g excluding fasteners.",
+        "type": "constraint",
+        "priority": "should"
+      }
+    },
+    {
+      "external_key": "REQ-CLEAR-003",
+      "node_type": "requirement",
+      "title": "Cable clearance",
+      "status": "approved",
+      "properties": {
+        "identifier": "REQ-CLEAR-003",
+        "statement": "The assembled mount shall maintain at least 6 mm clearance to the sensor cable harness.",
+        "type": "constraint",
+        "priority": "must"
+      }
+    },
+    {
+      "external_key": "REQ-CORR-004",
+      "node_type": "requirement",
+      "title": "Corrosion protection",
+      "status": "approved",
+      "properties": {
+        "identifier": "REQ-CORR-004",
+        "statement": "Aluminum bracket surfaces shall be anodized or otherwise protected for outdoor operation.",
+        "type": "quality",
+        "priority": "should"
+      }
+    },
+    {
+      "external_key": "REQ-QC-005",
+      "node_type": "requirement",
+      "title": "Critical feature inspection",
+      "status": "approved",
+      "properties": {
+        "identifier": "REQ-QC-005",
+        "statement": "Load-critical bracket holes and width features shall have inspection evidence before release.",
+        "type": "quality",
+        "priority": "must"
+      }
+    },
+    {
+      "external_key": "REQ-TRACE-006",
+      "node_type": "requirement",
+      "title": "Release evidence completeness",
+      "status": "approved",
+      "properties": {
+        "identifier": "REQ-TRACE-006",
+        "statement": "Release review shall include requirements coverage, simulation evidence, manufacturing route, inspection results, and open nonconformity status.",
+        "type": "process",
+        "priority": "must"
+      }
+    },
+    {
+      "external_key": "ASM-DRONE-MOUNT-A",
+      "node_type": "assembly",
+      "title": "Drone sensor mount assembly",
+      "status": "released",
+      "properties": {
+        "part_number": "ASM-DRONE-MOUNT",
+        "revision": "A",
+        "mass_g": 164.6,
+        "source": "bom.csv"
+      }
+    },
+    {
+      "external_key": "PRT-BRACKET-B",
+      "node_type": "part_revision",
+      "title": "Sensor bracket",
+      "status": "released",
+      "properties": {
+        "part_number": "PRT-BRACKET",
+        "revision": "B",
+        "material": "Al 6061-T6",
+        "mpn": "BRKT-6061-B",
+        "supplier": "OpenMachine",
+        "unit_cost": 18.5,
+        "criticality": "high"
+      }
+    },
+    {
+      "external_key": "PRT-BASE-A",
+      "node_type": "part_revision",
+      "title": "Base adapter plate",
+      "status": "released",
+      "properties": {
+        "part_number": "PRT-BASE",
+        "revision": "A",
+        "material": "Al 6061-T6",
+        "mpn": "BASE-6061-A",
+        "supplier": "OpenMachine",
+        "unit_cost": 14.2
+      }
+    },
+    {
+      "external_key": "PRT-BOLT-M4-A",
+      "node_type": "part_revision",
+      "title": "M4 socket head bolt",
+      "status": "released",
+      "properties": {
+        "part_number": "PRT-BOLT-M4",
+        "revision": "A",
+        "material": "Steel",
+        "mpn": "BOLT-M4-16",
+        "supplier": "FastenerCo",
+        "unit_cost": 0.18
+      }
+    },
+    {
+      "external_key": "PRT-NUT-M4-A",
+      "node_type": "part_revision",
+      "title": "M4 lock nut",
+      "status": "released",
+      "properties": {
+        "part_number": "PRT-NUT-M4",
+        "revision": "A",
+        "material": "Steel",
+        "mpn": "NUT-M4-LK",
+        "supplier": "FastenerCo",
+        "unit_cost": 0.12
+      }
+    },
+    {
+      "external_key": "PRT-ISOLATOR-A",
+      "node_type": "part_revision",
+      "title": "Vibration isolator",
+      "status": "released",
+      "properties": {
+        "part_number": "PRT-ISOLATOR",
+        "revision": "A",
+        "material": "Rubber",
+        "mpn": "ISO-M3-10",
+        "supplier": "MotionParts",
+        "unit_cost": 1.9
+      }
+    },
+    {
+      "external_key": "PRT-SHIM-A",
+      "node_type": "part_revision",
+      "title": "Cable standoff shim",
+      "status": "released",
+      "properties": {
+        "part_number": "PRT-SHIM",
+        "revision": "A",
+        "material": "Nylon",
+        "mpn": "SHIM-CBL-02",
+        "supplier": "PrintShop",
+        "unit_cost": 0.55
+      }
+    },
+    {
+      "external_key": "MAT-AL6061-T6",
+      "node_type": "material",
+      "title": "Al 6061-T6",
+      "status": "approved",
+      "properties": {
+        "family": "aluminum",
+        "yield_strength_mpa": 240
+      }
+    },
+    {
+      "external_key": "MAT-STEEL",
+      "node_type": "material",
+      "title": "Steel fastener stock",
+      "status": "approved",
+      "properties": {
+        "family": "steel"
+      }
+    },
+    {
+      "external_key": "MAT-RUBBER",
+      "node_type": "material",
+      "title": "Rubber isolator material",
+      "status": "approved",
+      "properties": {
+        "family": "elastomer"
+      }
+    },
+    {
+      "external_key": "MAT-NYLON",
+      "node_type": "material",
+      "title": "Nylon shim material",
+      "status": "approved",
+      "properties": {
+        "family": "polymer"
+      }
+    },
+    {
+      "external_key": "SUP-OPENMACHINE",
+      "node_type": "supplier",
+      "title": "OpenMachine",
+      "status": "approved",
+      "properties": {
+        "supplier_type": "machine_shop"
+      }
+    },
+    {
+      "external_key": "SUP-FASTENERCO",
+      "node_type": "supplier",
+      "title": "FastenerCo",
+      "status": "approved",
+      "properties": {
+        "supplier_type": "fastener_distributor"
+      }
+    },
+    {
+      "external_key": "SUP-MOTIONPARTS",
+      "node_type": "supplier",
+      "title": "MotionParts",
+      "status": "approved",
+      "properties": {
+        "supplier_type": "motion_component_distributor"
+      }
+    },
+    {
+      "external_key": "SUP-PRINTSHOP",
+      "node_type": "supplier",
+      "title": "PrintShop",
+      "status": "approved",
+      "properties": {
+        "supplier_type": "rapid_prototyping"
+      }
+    },
+    {
+      "external_key": "FEAT-PRT-BRACKET-B-HOLE-01",
+      "node_type": "feature",
+      "title": "Mounting hole HOLE-01",
+      "status": "released",
+      "properties": {
+        "feature_id": "HOLE-01",
+        "part_number": "PRT-BRACKET",
+        "revision": "B",
+        "nominal_mm": 4.5,
+        "upper_tol_mm": 0.1,
+        "lower_tol_mm": 0.0,
+        "criticality": "high"
+      }
+    },
+    {
+      "external_key": "FEAT-PRT-BRACKET-B-WIDTH-03",
+      "node_type": "feature",
+      "title": "Bracket width WIDTH-03",
+      "status": "released",
+      "properties": {
+        "feature_id": "WIDTH-03",
+        "part_number": "PRT-BRACKET",
+        "revision": "B",
+        "nominal_mm": 25.0,
+        "upper_tol_mm": 0.05,
+        "lower_tol_mm": -0.05,
+        "criticality": "high"
+      }
+    },
+    {
+      "external_key": "FEAT-PRT-BRACKET-B-SURFACE",
+      "node_type": "feature",
+      "title": "Anodized bracket surface",
+      "status": "released",
+      "properties": {
+        "feature_id": "SURFACE",
+        "part_number": "PRT-BRACKET",
+        "revision": "B"
+      }
+    },
+    {
+      "external_key": "FEAT-ASM-DRONE-MOUNT-A-ASSEMBLY-TORQUE",
+      "node_type": "feature",
+      "title": "Assembly torque check",
+      "status": "released",
+      "properties": {
+        "feature_id": "ASSEMBLY-TORQUE",
+        "part_number": "ASM-DRONE-MOUNT",
+        "revision": "A",
+        "nominal_nm": 1.2
+      }
+    },
+    {
+      "external_key": "SIM-FEA-LOAD-001",
+      "node_type": "simulation_run",
+      "title": "Bracket axial load FEA",
+      "status": "pass",
+      "properties": {
+        "solver": "CalculiX",
+        "solver_version": "2.21",
+        "metric": "max_von_mises_stress",
+        "value": 132,
+        "unit": "MPa",
+        "run_date": "2026-05-10T18:30:00+07:00"
+      }
+    },
+    {
+      "external_key": "SIM-CLEARANCE-001",
+      "node_type": "simulation_run",
+      "title": "Cable clearance check",
+      "status": "pass",
+      "properties": {
+        "solver": "FreeCAD ClearanceCheck",
+        "solver_version": "1.0",
+        "metric": "min_cable_clearance",
+        "value": 8.4,
+        "unit": "mm",
+        "run_date": "2026-05-10T19:15:00+07:00"
+      }
+    },
+    {
+      "external_key": "ART-BRACKET-LOAD-FEA",
+      "node_type": "artifact",
+      "title": "Bracket load FEA report",
+      "status": "accepted",
+      "properties": {
+        "file_name": "reports/bracket-load-fea.md",
+        "sha256": "423923bb839fcb3d2232ed8fbeaca563973cd48ef32254df639370d9ae839f6e",
+        "artifact_type": "simulation_report"
+      }
+    },
+    {
+      "external_key": "ART-CABLE-CLEARANCE",
+      "node_type": "artifact",
+      "title": "Cable clearance report",
+      "status": "accepted",
+      "properties": {
+        "file_name": "reports/cable-clearance.md",
+        "sha256": "c0d98537f444808d442c2f9302170d98bdf8dde52fee1fa19d0151a1e0adbfb7",
+        "artifact_type": "clearance_report"
+      }
+    },
+    {
+      "external_key": "TEST-MASS-CHECK-001",
+      "node_type": "test_case",
+      "title": "Assembly mass check",
+      "status": "approved",
+      "properties": {
+        "method": "scale measurement",
+        "limit_g": 180
+      }
+    },
+    {
+      "external_key": "TR-MASS-CHECK-001",
+      "node_type": "test_result",
+      "title": "Assembly mass measured 164.6 g",
+      "status": "pass",
+      "properties": {
+        "measured_g": 164.6,
+        "limit_g": 180,
+        "measured_at": "2026-05-11T09:00:00+07:00"
+      }
+    },
+    {
+      "external_key": "TEST-RELEASE-READINESS-001",
+      "node_type": "test_case",
+      "title": "Release evidence checklist",
+      "status": "approved",
+      "properties": {
+        "method": "review checklist"
+      }
+    },
+    {
+      "external_key": "TR-RELEASE-READINESS-001",
+      "node_type": "test_result",
+      "title": "Prototype release evidence checklist complete",
+      "status": "pass",
+      "properties": {
+        "reviewed_at": "2026-05-12T15:00:00+07:00",
+        "open_nonconformities": 1
+      }
+    },
+    {
+      "external_key": "ROUTE-PRT-BRACKET-B",
+      "node_type": "manufacturing_route",
+      "title": "Sensor bracket manufacturing route",
+      "status": "released",
+      "properties": {
+        "route_key": "ROUTE-PRT-BRACKET-B",
+        "part_number": "PRT-BRACKET",
+        "revision": "B"
+      }
+    },
+    {
+      "external_key": "ROUTE-ASM-DRONE-MOUNT-A",
+      "node_type": "manufacturing_route",
+      "title": "Drone sensor mount assembly route",
+      "status": "released",
+      "properties": {
+        "route_key": "ROUTE-ASM-DRONE-MOUNT-A",
+        "part_number": "ASM-DRONE-MOUNT",
+        "revision": "A"
+      }
+    },
+    {
+      "external_key": "OP-010",
+      "node_type": "operation",
+      "title": "Rough and finish bracket profile",
+      "status": "released",
+      "properties": {
+        "sequence": 10,
+        "operation_type": "cnc_milling",
+        "machine": "VM-2",
+        "tool": "6 mm end mill",
+        "fixture": "FXT-BRK-01",
+        "target_tolerance": "+/-0.10 mm",
+        "cycle_time_min": 12.5,
+        "inspection_method": "visual"
+      }
+    },
+    {
+      "external_key": "OP-020",
+      "node_type": "operation",
+      "title": "Drill mounting holes",
+      "status": "released",
+      "properties": {
+        "sequence": 20,
+        "operation_type": "cnc_milling",
+        "machine": "VM-2",
+        "tool": "4.5 mm drill",
+        "fixture": "FXT-BRK-01",
+        "target_tolerance": "+0.10/-0.00 mm",
+        "cycle_time_min": 3.2,
+        "inspection_method": "CMM"
+      }
+    },
+    {
+      "external_key": "OP-030",
+      "node_type": "operation",
+      "title": "Anodize bracket",
+      "status": "released",
+      "properties": {
+        "sequence": 30,
+        "operation_type": "surface_finishing",
+        "machine": "External anodize line",
+        "tool": "N/A",
+        "fixture": "traveler",
+        "target_tolerance": "Type II clear",
+        "cycle_time_min": 0.0,
+        "inspection_method": "certificate"
+      }
+    },
+    {
+      "external_key": "OP-040",
+      "node_type": "operation",
+      "title": "Assemble bracket kit",
+      "status": "released",
+      "properties": {
+        "sequence": 40,
+        "operation_type": "assembly",
+        "machine": "Bench",
+        "tool": "Torque driver",
+        "fixture": "ASM-JIG-01",
+        "target_tolerance": "1.2 Nm",
+        "cycle_time_min": 8.0,
+        "inspection_method": "functional check"
+      }
+    },
+    {
+      "external_key": "PLAN-HOLE-01",
+      "node_type": "inspection_plan",
+      "title": "CMM hole inspection plan",
+      "status": "released",
+      "properties": {
+        "feature_id": "HOLE-01",
+        "method": "CMM",
+        "sampling": "first article"
+      }
+    },
+    {
+      "external_key": "PLAN-WIDTH-03",
+      "node_type": "inspection_plan",
+      "title": "CMM bracket width inspection plan",
+      "status": "released",
+      "properties": {
+        "feature_id": "WIDTH-03",
+        "method": "CMM",
+        "sampling": "first article"
+      }
+    },
+    {
+      "external_key": "PLAN-SURFACE",
+      "node_type": "inspection_plan",
+      "title": "Anodize certificate inspection plan",
+      "status": "released",
+      "properties": {
+        "feature_id": "SURFACE",
+        "method": "certificate review",
+        "sampling": "lot"
+      }
+    },
+    {
+      "external_key": "PLAN-ASSEMBLY-TORQUE",
+      "node_type": "inspection_plan",
+      "title": "Assembly torque inspection plan",
+      "status": "released",
+      "properties": {
+        "feature_id": "ASSEMBLY-TORQUE",
+        "method": "torque check",
+        "sampling": "first article"
+      }
+    },
+    {
+      "external_key": "INS-001",
+      "node_type": "inspection_result",
+      "title": "HOLE-01 measured 4.57 mm",
+      "status": "pass",
+      "properties": {
+        "part_number": "PRT-BRACKET",
+        "revision": "B",
+        "feature_id": "HOLE-01",
+        "nominal": 4.5,
+        "lower_tol": 0.0,
+        "upper_tol": 0.1,
+        "measured": 4.57,
+        "unit": "mm",
+        "machine": "CMM-01",
+        "operator": "A.Narin",
+        "timestamp": "2026-05-11T10:22:00+07:00"
+      }
+    },
+    {
+      "external_key": "INS-002",
+      "node_type": "inspection_result",
+      "title": "WIDTH-03 measured 25.09 mm",
+      "status": "fail",
+      "properties": {
+        "part_number": "PRT-BRACKET",
+        "revision": "B",
+        "feature_id": "WIDTH-03",
+        "nominal": 25.0,
+        "lower_tol": -0.05,
+        "upper_tol": 0.05,
+        "measured": 25.09,
+        "unit": "mm",
+        "machine": "CMM-01",
+        "operator": "A.Narin",
+        "timestamp": "2026-05-11T10:28:00+07:00"
+      }
+    },
+    {
+      "external_key": "INS-003",
+      "node_type": "inspection_result",
+      "title": "SURFACE certificate accepted",
+      "status": "pass",
+      "properties": {
+        "part_number": "PRT-BRACKET",
+        "revision": "B",
+        "feature_id": "SURFACE",
+        "unit": "certificate",
+        "machine": "QA-Desk",
+        "operator": "S.Kanda",
+        "timestamp": "2026-05-11T11:05:00+07:00"
+      }
+    },
+    {
+      "external_key": "INS-004",
+      "node_type": "inspection_result",
+      "title": "ASSEMBLY-TORQUE measured 1.22 Nm",
+      "status": "pass",
+      "properties": {
+        "part_number": "ASM-DRONE-MOUNT",
+        "revision": "A",
+        "feature_id": "ASSEMBLY-TORQUE",
+        "nominal": 1.2,
+        "lower_tol": -0.1,
+        "upper_tol": 0.1,
+        "measured": 1.22,
+        "unit": "Nm",
+        "machine": "Bench-02",
+        "operator": "S.Kanda",
+        "timestamp": "2026-05-11T13:40:00+07:00"
+      }
+    },
+    {
+      "external_key": "NC-INS-002-WIDTH-03",
+      "node_type": "nonconformity",
+      "title": "WIDTH-03 out of tolerance",
+      "status": "open",
+      "properties": {
+        "severity": "major",
+        "disposition": "rework_required",
+        "source": "inspection.csv"
+      }
+    },
+    {
+      "external_key": "DEC-ANODIZE-BRACKET",
+      "node_type": "design_decision",
+      "title": "Use Type II clear anodize for bracket",
+      "status": "approved",
+      "properties": {
+        "decision_date": "2026-05-09",
+        "rationale": "Protects aluminum bracket surfaces while preserving conductivity requirements for the demo."
+      }
+    },
+    {
+      "external_key": "DEC-CABLE-SHIM",
+      "node_type": "design_decision",
+      "title": "Add cable standoff shim",
+      "status": "approved",
+      "properties": {
+        "decision_date": "2026-05-09",
+        "rationale": "Provides clearance margin around the sensor cable harness."
+      }
+    },
+    {
+      "external_key": "RISK-CABLE-INTERFERENCE",
+      "node_type": "risk",
+      "title": "Cable harness interference during assembly",
+      "status": "mitigated",
+      "properties": {
+        "severity": "medium",
+        "likelihood": "low",
+        "mitigation": "Cable standoff shim and clearance check."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edge_type": "CONTAINS",
+      "src_external_key": "ASM-DRONE-MOUNT-A",
+      "dst_external_key": "PRT-BRACKET-B",
+      "confidence": 1.0,
+      "properties": {
+        "quantity": 1,
+        "item_number": "20"
+      }
+    },
+    {
+      "edge_type": "CONTAINS",
+      "src_external_key": "ASM-DRONE-MOUNT-A",
+      "dst_external_key": "PRT-BASE-A",
+      "confidence": 1.0,
+      "properties": {
+        "quantity": 1,
+        "item_number": "30"
+      }
+    },
+    {
+      "edge_type": "CONTAINS",
+      "src_external_key": "ASM-DRONE-MOUNT-A",
+      "dst_external_key": "PRT-BOLT-M4-A",
+      "confidence": 1.0,
+      "properties": {
+        "quantity": 8,
+        "item_number": "40"
+      }
+    },
+    {
+      "edge_type": "CONTAINS",
+      "src_external_key": "ASM-DRONE-MOUNT-A",
+      "dst_external_key": "PRT-NUT-M4-A",
+      "confidence": 1.0,
+      "properties": {
+        "quantity": 8,
+        "item_number": "50"
+      }
+    },
+    {
+      "edge_type": "CONTAINS",
+      "src_external_key": "ASM-DRONE-MOUNT-A",
+      "dst_external_key": "PRT-ISOLATOR-A",
+      "confidence": 1.0,
+      "properties": {
+        "quantity": 4,
+        "item_number": "60"
+      }
+    },
+    {
+      "edge_type": "CONTAINS",
+      "src_external_key": "ASM-DRONE-MOUNT-A",
+      "dst_external_key": "PRT-SHIM-A",
+      "confidence": 1.0,
+      "properties": {
+        "quantity": 2,
+        "item_number": "70"
+      }
+    },
+    {
+      "edge_type": "HAS_FEATURE",
+      "src_external_key": "PRT-BRACKET-B",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-HOLE-01",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "HAS_FEATURE",
+      "src_external_key": "PRT-BRACKET-B",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-WIDTH-03",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "HAS_FEATURE",
+      "src_external_key": "PRT-BRACKET-B",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-SURFACE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "HAS_FEATURE",
+      "src_external_key": "ASM-DRONE-MOUNT-A",
+      "dst_external_key": "FEAT-ASM-DRONE-MOUNT-A-ASSEMBLY-TORQUE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "USES_MATERIAL",
+      "src_external_key": "PRT-BRACKET-B",
+      "dst_external_key": "MAT-AL6061-T6",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "USES_MATERIAL",
+      "src_external_key": "PRT-BASE-A",
+      "dst_external_key": "MAT-AL6061-T6",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "USES_MATERIAL",
+      "src_external_key": "PRT-BOLT-M4-A",
+      "dst_external_key": "MAT-STEEL",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "USES_MATERIAL",
+      "src_external_key": "PRT-NUT-M4-A",
+      "dst_external_key": "MAT-STEEL",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "USES_MATERIAL",
+      "src_external_key": "PRT-ISOLATOR-A",
+      "dst_external_key": "MAT-RUBBER",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "USES_MATERIAL",
+      "src_external_key": "PRT-SHIM-A",
+      "dst_external_key": "MAT-NYLON",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "SOURCED_FROM",
+      "src_external_key": "PRT-BRACKET-B",
+      "dst_external_key": "SUP-OPENMACHINE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "SOURCED_FROM",
+      "src_external_key": "PRT-BASE-A",
+      "dst_external_key": "SUP-OPENMACHINE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "SOURCED_FROM",
+      "src_external_key": "PRT-BOLT-M4-A",
+      "dst_external_key": "SUP-FASTENERCO",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "SOURCED_FROM",
+      "src_external_key": "PRT-NUT-M4-A",
+      "dst_external_key": "SUP-FASTENERCO",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "SOURCED_FROM",
+      "src_external_key": "PRT-ISOLATOR-A",
+      "dst_external_key": "SUP-MOTIONPARTS",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "SOURCED_FROM",
+      "src_external_key": "PRT-SHIM-A",
+      "dst_external_key": "SUP-PRINTSHOP",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "ALLOCATED_TO",
+      "src_external_key": "REQ-LOAD-001",
+      "dst_external_key": "PRT-BRACKET-B",
+      "confidence": 0.98,
+      "rationale": "The sensor bracket carries the axial load path."
+    },
+    {
+      "edge_type": "ALLOCATED_TO",
+      "src_external_key": "REQ-MASS-002",
+      "dst_external_key": "ASM-DRONE-MOUNT-A",
+      "confidence": 1.0,
+      "rationale": "The mass limit applies to the complete mount assembly."
+    },
+    {
+      "edge_type": "ALLOCATED_TO",
+      "src_external_key": "REQ-CLEAR-003",
+      "dst_external_key": "ASM-DRONE-MOUNT-A",
+      "confidence": 1.0,
+      "rationale": "Clearance is verified on the assembled mount."
+    },
+    {
+      "edge_type": "ALLOCATED_TO",
+      "src_external_key": "REQ-CORR-004",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-SURFACE",
+      "confidence": 0.95,
+      "rationale": "The anodized surface feature satisfies corrosion protection."
+    },
+    {
+      "edge_type": "ALLOCATED_TO",
+      "src_external_key": "REQ-QC-005",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-HOLE-01",
+      "confidence": 1.0,
+      "rationale": "HOLE-01 is a load-critical inspected feature."
+    },
+    {
+      "edge_type": "ALLOCATED_TO",
+      "src_external_key": "REQ-QC-005",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-WIDTH-03",
+      "confidence": 1.0,
+      "rationale": "WIDTH-03 is a load-critical inspected feature."
+    },
+    {
+      "edge_type": "ALLOCATED_TO",
+      "src_external_key": "REQ-TRACE-006",
+      "dst_external_key": "TEST-RELEASE-READINESS-001",
+      "confidence": 1.0,
+      "rationale": "The release checklist verifies evidence completeness."
+    },
+    {
+      "edge_type": "VERIFIED_BY",
+      "src_external_key": "REQ-LOAD-001",
+      "dst_external_key": "SIM-FEA-LOAD-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "VERIFIED_BY",
+      "src_external_key": "REQ-MASS-002",
+      "dst_external_key": "TEST-MASS-CHECK-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "VERIFIED_BY",
+      "src_external_key": "REQ-CLEAR-003",
+      "dst_external_key": "SIM-CLEARANCE-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "VERIFIED_BY",
+      "src_external_key": "REQ-CORR-004",
+      "dst_external_key": "PLAN-SURFACE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "VERIFIED_BY",
+      "src_external_key": "REQ-QC-005",
+      "dst_external_key": "PLAN-HOLE-01",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "VERIFIED_BY",
+      "src_external_key": "REQ-QC-005",
+      "dst_external_key": "PLAN-WIDTH-03",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "VERIFIED_BY",
+      "src_external_key": "REQ-TRACE-006",
+      "dst_external_key": "TEST-RELEASE-READINESS-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "SIM-FEA-LOAD-001",
+      "dst_external_key": "ART-BRACKET-LOAD-FEA",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "SIM-CLEARANCE-001",
+      "dst_external_key": "ART-CABLE-CLEARANCE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "TEST-MASS-CHECK-001",
+      "dst_external_key": "TR-MASS-CHECK-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "TEST-RELEASE-READINESS-001",
+      "dst_external_key": "TR-RELEASE-READINESS-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "PLAN-SURFACE",
+      "dst_external_key": "INS-003",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "PLAN-HOLE-01",
+      "dst_external_key": "INS-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "PLAN-WIDTH-03",
+      "dst_external_key": "INS-002",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "SIM-FEA-LOAD-001",
+      "dst_external_key": "PRT-BRACKET-B",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "simulation_subject"
+      }
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "SIM-CLEARANCE-001",
+      "dst_external_key": "ASM-DRONE-MOUNT-A",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "simulation_subject"
+      }
+    },
+    {
+      "edge_type": "MANUFACTURED_BY",
+      "src_external_key": "PRT-BRACKET-B",
+      "dst_external_key": "ROUTE-PRT-BRACKET-B",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "MANUFACTURED_BY",
+      "src_external_key": "ASM-DRONE-MOUNT-A",
+      "dst_external_key": "ROUTE-ASM-DRONE-MOUNT-A",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "HAS_OPERATION",
+      "src_external_key": "ROUTE-PRT-BRACKET-B",
+      "dst_external_key": "OP-010",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "HAS_OPERATION",
+      "src_external_key": "ROUTE-PRT-BRACKET-B",
+      "dst_external_key": "OP-020",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "HAS_OPERATION",
+      "src_external_key": "ROUTE-PRT-BRACKET-B",
+      "dst_external_key": "OP-030",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "HAS_OPERATION",
+      "src_external_key": "ROUTE-ASM-DRONE-MOUNT-A",
+      "dst_external_key": "OP-040",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "OP-010",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-WIDTH-03",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "operation_feature"
+      }
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "OP-020",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-HOLE-01",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "operation_feature"
+      }
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "OP-030",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-SURFACE",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "operation_feature"
+      }
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "OP-040",
+      "dst_external_key": "FEAT-ASM-DRONE-MOUNT-A-ASSEMBLY-TORQUE",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "operation_feature"
+      }
+    },
+    {
+      "edge_type": "INSPECTED_BY",
+      "src_external_key": "FEAT-PRT-BRACKET-B-HOLE-01",
+      "dst_external_key": "PLAN-HOLE-01",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "INSPECTED_BY",
+      "src_external_key": "FEAT-PRT-BRACKET-B-WIDTH-03",
+      "dst_external_key": "PLAN-WIDTH-03",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "INSPECTED_BY",
+      "src_external_key": "FEAT-PRT-BRACKET-B-SURFACE",
+      "dst_external_key": "PLAN-SURFACE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "INSPECTED_BY",
+      "src_external_key": "FEAT-ASM-DRONE-MOUNT-A-ASSEMBLY-TORQUE",
+      "dst_external_key": "PLAN-ASSEMBLY-TORQUE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "INSPECTED_BY",
+      "src_external_key": "OP-010",
+      "dst_external_key": "PLAN-WIDTH-03",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "INSPECTED_BY",
+      "src_external_key": "OP-020",
+      "dst_external_key": "PLAN-HOLE-01",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "INSPECTED_BY",
+      "src_external_key": "OP-030",
+      "dst_external_key": "PLAN-SURFACE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "INSPECTED_BY",
+      "src_external_key": "OP-040",
+      "dst_external_key": "PLAN-ASSEMBLY-TORQUE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "RESULT_OF",
+      "src_external_key": "INS-001",
+      "dst_external_key": "PLAN-HOLE-01",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "RESULT_OF",
+      "src_external_key": "INS-002",
+      "dst_external_key": "PLAN-WIDTH-03",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "RESULT_OF",
+      "src_external_key": "INS-003",
+      "dst_external_key": "PLAN-SURFACE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "RESULT_OF",
+      "src_external_key": "INS-004",
+      "dst_external_key": "PLAN-ASSEMBLY-TORQUE",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "FEAT-PRT-BRACKET-B-HOLE-01",
+      "dst_external_key": "INS-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "FEAT-PRT-BRACKET-B-WIDTH-03",
+      "dst_external_key": "INS-002",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "FEAT-PRT-BRACKET-B-SURFACE",
+      "dst_external_key": "INS-003",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "FEAT-ASM-DRONE-MOUNT-A-ASSEMBLY-TORQUE",
+      "dst_external_key": "INS-004",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "OP-010",
+      "dst_external_key": "INS-002",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "OP-020",
+      "dst_external_key": "INS-001",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "OP-030",
+      "dst_external_key": "INS-003",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "EVIDENCED_BY",
+      "src_external_key": "OP-040",
+      "dst_external_key": "INS-004",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "NONCONFORMITY_AGAINST",
+      "src_external_key": "NC-INS-002-WIDTH-03",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-WIDTH-03",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "NONCONFORMITY_AGAINST",
+      "src_external_key": "NC-INS-002-WIDTH-03",
+      "dst_external_key": "OP-010",
+      "confidence": 1.0
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "NC-INS-002-WIDTH-03",
+      "dst_external_key": "INS-002",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "inspection_result"
+      }
+    },
+    {
+      "edge_type": "JUSTIFIES",
+      "src_external_key": "DEC-ANODIZE-BRACKET",
+      "dst_external_key": "REQ-CORR-004",
+      "confidence": 0.95,
+      "rationale": "The anodize decision records the selected corrosion-protection approach."
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "DEC-ANODIZE-BRACKET",
+      "dst_external_key": "FEAT-PRT-BRACKET-B-SURFACE",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "decision_subject"
+      }
+    },
+    {
+      "edge_type": "JUSTIFIES",
+      "src_external_key": "DEC-CABLE-SHIM",
+      "dst_external_key": "REQ-CLEAR-003",
+      "confidence": 0.95,
+      "rationale": "The shim decision mitigates cable interference."
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "DEC-CABLE-SHIM",
+      "dst_external_key": "PRT-SHIM-A",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "decision_subject"
+      }
+    },
+    {
+      "edge_type": "AFFECTS",
+      "src_external_key": "RISK-CABLE-INTERFERENCE",
+      "dst_external_key": "REQ-CLEAR-003",
+      "confidence": 0.9,
+      "rationale": "Cable interference risk directly affects the clearance requirement."
+    },
+    {
+      "edge_type": "REFERENCES",
+      "src_external_key": "DEC-CABLE-SHIM",
+      "dst_external_key": "RISK-CABLE-INTERFERENCE",
+      "confidence": 1.0,
+      "properties": {
+        "relation": "risk_mitigation"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,4 @@
+identifier,title,statement,type,priority,status
+REQ-LOAD-001,Axial load capacity,The bracket shall withstand 500 N axial load without permanent deformation.,functional,must,approved
+REQ-CLEAR-014,Assembly clearance,The mount shall maintain clearance to the sensor cable harness.,constraint,should,reviewed
+REQ-QC-021,Inspection coverage,Load-critical bracket features shall have CMM inspection evidence.,quality,must,approved

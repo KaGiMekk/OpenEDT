@@ -1,0 +1,5 @@
+result_key,part_number,revision,feature_id,inspection_plan_key,nominal,lower_tol,upper_tol,measured,unit,result,machine,operator,timestamp
+INS-001,PRT-BRACKET,B,HOLE-01,PLAN-HOLE-01,4.50,0.00,0.10,4.57,mm,pass,CMM-01,A.Narin,2026-05-11T10:22:00+07:00
+INS-002,PRT-BRACKET,B,WIDTH-03,PLAN-WIDTH-03,25.00,-0.05,0.05,25.09,mm,fail,CMM-01,A.Narin,2026-05-11T10:28:00+07:00
+INS-003,PRT-BRACKET,B,SURFACE,PLAN-SURFACE,,,,,certificate,pass,QA-Desk,S.Kanda,2026-05-11T11:05:00+07:00
+INS-004,ASM-DRONE-MOUNT,A,ASSEMBLY-TORQUE,PLAN-ASSEMBLY-TORQUE,1.20,-0.10,0.10,1.22,Nm,pass,Bench-02,S.Kanda,2026-05-11T13:40:00+07:00

@@ -1,0 +1,5 @@
+operation_key,sequence,part_number,revision,operation_type,title,machine,tool,fixture,target_tolerance,cycle_time_min,inspection_method,feature_id
+OP-010,10,PRT-BRACKET,B,cnc_milling,Rough and finish bracket profile,VM-2,6 mm end mill,FXT-BRK-01,+/-0.10 mm,12.5,visual,PROFILE
+OP-020,20,PRT-BRACKET,B,cnc_milling,Drill mounting holes,VM-2,4.5 mm drill,FXT-BRK-01,+0.10/-0.00 mm,3.2,CMM,HOLE-01
+OP-030,30,PRT-BRACKET,B,surface_finishing,Anodize bracket,External anodize line,N/A,traveler,Type II clear,0.0,certificate,SURFACE
+OP-040,40,ASM-DRONE-MOUNT,A,assembly,Assemble bracket kit,Bench,Torque driver,ASM-JIG-01,1.2 Nm,8.0,functional check,ASSEMBLY-TORQUE

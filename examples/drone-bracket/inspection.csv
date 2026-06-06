@@ -1,0 +1,3 @@
+part_number,revision,feature_id,nominal,lower_tol,upper_tol,measured,unit,result,machine,operator,timestamp
+PRT-0008,B,HOLE-01,4.50,0.00,0.10,4.57,mm,pass,CMM-01,A.Narin,2026-05-11T10:22:00+07:00
+PRT-0008,B,WIDTH-03,25.00,-0.05,0.05,25.09,mm,,CMM-01,A.Narin,2026-05-11T10:28:00+07:00
