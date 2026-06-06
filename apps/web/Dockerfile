@@ -17,7 +17,7 @@ ENV VITE_OPENEDT_OIDC_REDIRECT_URI=${VITE_OPENEDT_OIDC_REDIRECT_URI}
 ENV VITE_OPENEDT_OIDC_POST_LOGOUT_REDIRECT_URI=${VITE_OPENEDT_OIDC_POST_LOGOUT_REDIRECT_URI}
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/apps/web/dist /usr/share/nginx/html
 USER 101:101
