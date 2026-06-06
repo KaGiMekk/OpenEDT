@@ -165,7 +165,7 @@ services:
 
   caddy:
     <<: *service-defaults
-    image: caddy:2.11.3-alpine
+    image: caddy:2.11.4-alpine
     environment:
       OPENEDT_DOMAIN: ${OPENEDT_DOMAIN:?set OPENEDT_DOMAIN}
       OPENEDT_ACME_EMAIL: ${OPENEDT_ACME_EMAIL:?set OPENEDT_ACME_EMAIL}
