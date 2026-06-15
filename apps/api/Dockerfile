@@ -5,7 +5,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/openedt-api ./apps/api/cmd/api
 
-FROM alpine:3.21
+FROM alpine:3.24
 RUN addgroup -S openedt && adduser -S -G openedt openedt \
     && mkdir -p /data/artifacts \
     && chown -R openedt:openedt /data
