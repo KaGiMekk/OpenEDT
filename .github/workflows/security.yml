@@ -109,6 +109,6 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
           queries: security-extended
       - name: Analyze
-        uses: github/codeql-action/analyze@c6f931105cb2c34c8f901cc885ba1e2e259cf745 # v4.34.0
+        uses: github/codeql-action/analyze@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v4.36.2
         with:
           category: /language:${{ matrix.language }}
