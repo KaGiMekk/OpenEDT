@@ -1,6 +1,6 @@
 ARG MINIO_VERSION=RELEASE.2025-10-15T17-29-55Z
 
-FROM golang:1.26.4-alpine AS build
+FROM golang:1.26.5-alpine AS build
 ARG MINIO_VERSION
 ENV GOTOOLCHAIN=local
 RUN CGO_ENABLED=0 go install -trimpath -ldflags="-s -w" github.com/minio/minio@${MINIO_VERSION}
